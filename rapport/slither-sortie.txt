@@ -1,0 +1,116 @@
+INFO:Detectors:
+Detector: arbitrary-send-eth
+PuzzleVulnerable.solve(string) (contracts/front-running/PuzzleVulnerable.sol#14-22) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = msg.sender.call{value: prize}() (contracts/front-running/PuzzleVulnerable.sol#20)
+SignedVaultVulnerable.claim(uint256,bytes) (contracts/signature-replay/SignedVaultVulnerable.sol#17-25) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = msg.sender.call{value: amount}() (contracts/signature-replay/SignedVaultVulnerable.sol#23)
+PortefeuilleVulnerable.transferFunds(address,uint256) (contracts/tx-origin/PortefeuilleVulnerable.sol#16-22) sends eth to arbitrary user
+	Dangerous calls:
+	- (ok,None) = destinataire.call{value: montant}() (contracts/tx-origin/PortefeuilleVulnerable.sol#20)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#functions-that-send-ether-to-arbitrary-destinations
+INFO:Detectors:
+Detector: reentrancy-eth
+Reentrancy in RemboursementVulnerable.refundAll() (contracts/deni-de-service/RemboursementVulnerable.sol#25-34):
+	External calls:
+	- (ok,None) = p.call{value: montant}() (contracts/deni-de-service/RemboursementVulnerable.sol#31)
+	State variables written after the call(s):
+	- mises[p] = 0 (contracts/deni-de-service/RemboursementVulnerable.sol#29)
+	RemboursementVulnerable.mises (contracts/deni-de-service/RemboursementVulnerable.sol#7) can be used in cross function reentrancies:
+	- RemboursementVulnerable.mises (contracts/deni-de-service/RemboursementVulnerable.sol#7)
+	- RemboursementVulnerable.participate() (contracts/deni-de-service/RemboursementVulnerable.sol#12-19)
+	- RemboursementVulnerable.refundAll() (contracts/deni-de-service/RemboursementVulnerable.sol#25-34)
+Reentrancy in CoffreVulnerable.withdraw() (contracts/reentrance/CoffreVulnerable.sol#16-25):
+	External calls:
+	- (ok,None) = msg.sender.call{value: montant}() (contracts/reentrance/CoffreVulnerable.sol#21)
+	State variables written after the call(s):
+	- soldes[msg.sender] = 0 (contracts/reentrance/CoffreVulnerable.sol#24)
+	CoffreVulnerable.soldes (contracts/reentrance/CoffreVulnerable.sol#6) can be used in cross function reentrancies:
+	- CoffreVulnerable.deposit() (contracts/reentrance/CoffreVulnerable.sol#11-14)
+	- CoffreVulnerable.soldes (contracts/reentrance/CoffreVulnerable.sol#6)
+	- CoffreVulnerable.withdraw() (contracts/reentrance/CoffreVulnerable.sol#16-25)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-1
+INFO:Detectors:
+Detector: tx-origin
+PortefeuilleVulnerable.transferFunds(address,uint256) (contracts/tx-origin/PortefeuilleVulnerable.sol#16-22) uses tx.origin for authorization: require(bool,string)(tx.origin == proprietaire,pas le proprietaire) (contracts/tx-origin/PortefeuilleVulnerable.sol#17)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#dangerous-usage-of-txorigin
+INFO:Detectors:
+Detector: missing-zero-check
+ConfigVulnerable.setOwner(address).nouveau (contracts/controle-acces/ConfigVulnerable.sol#21) lacks a zero-check on :
+		- proprietaire = nouveau (contracts/controle-acces/ConfigVulnerable.sol#22)
+SignedVaultFixed.constructor(address)._signer (contracts/signature-replay/SignedVaultFixed.sol#17) lacks a zero-check on :
+		- signer = _signer (contracts/signature-replay/SignedVaultFixed.sol#18)
+SignedVaultVulnerable.constructor(address)._signer (contracts/signature-replay/SignedVaultVulnerable.sol#13) lacks a zero-check on :
+		- signer = _signer (contracts/signature-replay/SignedVaultVulnerable.sol#14)
+PortefeuilleCorrige.transferFunds(address,uint256).destinataire (contracts/tx-origin/PortefeuilleCorrige.sol#16) lacks a zero-check on :
+		- (ok,None) = destinataire.call{value: montant}() (contracts/tx-origin/PortefeuilleCorrige.sol#20)
+PortefeuilleVulnerable.transferFunds(address,uint256).destinataire (contracts/tx-origin/PortefeuilleVulnerable.sol#16) lacks a zero-check on :
+		- (ok,None) = destinataire.call{value: montant}() (contracts/tx-origin/PortefeuilleVulnerable.sol#20)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-zero-address-validation
+INFO:Detectors:
+Detector: calls-loop
+RemboursementVulnerable.refundAll() (contracts/deni-de-service/RemboursementVulnerable.sol#25-34) has external calls inside a loop: (ok,None) = p.call{value: montant}() (contracts/deni-de-service/RemboursementVulnerable.sol#31)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation/#calls-inside-a-loop
+INFO:Detectors:
+Detector: reentrancy-events
+Reentrancy in RemboursementVulnerable.refundAll() (contracts/deni-de-service/RemboursementVulnerable.sol#25-34):
+	External calls:
+	- (ok,None) = p.call{value: montant}() (contracts/deni-de-service/RemboursementVulnerable.sol#31)
+	Event emitted after the call(s):
+	- Refunded(p,montant) (contracts/deni-de-service/RemboursementVulnerable.sol#30)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#reentrancy-vulnerabilities-4
+INFO:Detectors:
+Detector: timestamp
+SignedVaultFixed.claim(uint256,uint256,bytes) (contracts/signature-replay/SignedVaultFixed.sol#29-37) uses timestamp for comparisons
+	Dangerous comparisons:
+	- require(bool,string)(block.timestamp <= deadline,signature expired) (contracts/signature-replay/SignedVaultFixed.sol#30)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#block-timestamp
+INFO:Detectors:
+Detector: low-level-calls
+Low level call in RemboursementCorrige.withdraw() (contracts/deni-de-service/RemboursementCorrige.sol#19-26):
+	- (ok,None) = msg.sender.call{value: montant}() (contracts/deni-de-service/RemboursementCorrige.sol#24)
+Low level call in RemboursementVulnerable.refundAll() (contracts/deni-de-service/RemboursementVulnerable.sol#25-34):
+	- (ok,None) = p.call{value: montant}() (contracts/deni-de-service/RemboursementVulnerable.sol#31)
+Low level call in PuzzleFixed.reveal(string,bytes32) (contracts/front-running/PuzzleFixed.sol#23-35):
+	- (ok,None) = msg.sender.call{value: prize}() (contracts/front-running/PuzzleFixed.sol#33)
+Low level call in PuzzleVulnerable.solve(string) (contracts/front-running/PuzzleVulnerable.sol#14-22):
+	- (ok,None) = msg.sender.call{value: prize}() (contracts/front-running/PuzzleVulnerable.sol#20)
+Low level call in CoffreCorrige.withdraw() (contracts/reentrance/CoffreCorrige.sol#18-27):
+	- (ok,None) = msg.sender.call{value: montant}() (contracts/reentrance/CoffreCorrige.sol#25)
+Low level call in CoffreVulnerable.withdraw() (contracts/reentrance/CoffreVulnerable.sol#16-25):
+	- (ok,None) = msg.sender.call{value: montant}() (contracts/reentrance/CoffreVulnerable.sol#21)
+Low level call in SignedVaultFixed.claim(uint256,uint256,bytes) (contracts/signature-replay/SignedVaultFixed.sol#29-37):
+	- (ok,None) = msg.sender.call{value: amount}() (contracts/signature-replay/SignedVaultFixed.sol#35)
+Low level call in SignedVaultVulnerable.claim(uint256,bytes) (contracts/signature-replay/SignedVaultVulnerable.sol#17-25):
+	- (ok,None) = msg.sender.call{value: amount}() (contracts/signature-replay/SignedVaultVulnerable.sol#23)
+Low level call in PortefeuilleCorrige.transferFunds(address,uint256) (contracts/tx-origin/PortefeuilleCorrige.sol#16-22):
+	- (ok,None) = destinataire.call{value: montant}() (contracts/tx-origin/PortefeuilleCorrige.sol#20)
+Low level call in PortefeuilleVulnerable.transferFunds(address,uint256) (contracts/tx-origin/PortefeuilleVulnerable.sol#16-22):
+	- (ok,None) = destinataire.call{value: montant}() (contracts/tx-origin/PortefeuilleVulnerable.sol#20)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#low-level-calls
+INFO:Detectors:
+Detector: missing-inheritance
+RemboursementCorrige (contracts/deni-de-service/RemboursementCorrige.sol#7-27) should inherit from IRemboursement (contracts/deni-de-service/Refuseur.sol#4-6)
+RemboursementVulnerable (contracts/deni-de-service/RemboursementVulnerable.sol#5-35) should inherit from IRemboursement (contracts/deni-de-service/Refuseur.sol#4-6)
+CoffreCorrige (contracts/reentrance/CoffreCorrige.sol#7-28) should inherit from ICoffre (contracts/reentrance/Attaquant.sol#4-8)
+CoffreVulnerable (contracts/reentrance/CoffreVulnerable.sol#5-26) should inherit from ICoffre (contracts/reentrance/Attaquant.sol#4-8)
+PortefeuilleCorrige (contracts/tx-origin/PortefeuilleCorrige.sol#5-23) should inherit from IPortefeuille (contracts/tx-origin/Piege.sol#4-6)
+PortefeuilleVulnerable (contracts/tx-origin/PortefeuilleVulnerable.sol#5-23) should inherit from IPortefeuille (contracts/tx-origin/Piege.sol#4-6)
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#missing-inheritance
+INFO:Detectors:
+Detector: unindexed-event-address
+Event ConfigVulnerable.OwnerChanged(address) (contracts/controle-acces/ConfigVulnerable.sol#10) has address parameters but no indexed parameters
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#unindexed-event-address-parameters
+INFO:Detectors:
+Detector: cache-array-length
+Loop condition i < participants.length (contracts/deni-de-service/RemboursementVulnerable.sol#26) should use cached array length instead of referencing `length` member of the storage array.
+ Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#cache-array-length
+INFO:Detectors:
+Detector: immutable-states
+Attaquant.cible (contracts/reentrance/Attaquant.sol#12) should be immutable 
+Piege.pirate (contracts/tx-origin/Piege.sol#10) should be immutable 
+PortefeuilleCorrige.proprietaire (contracts/tx-origin/PortefeuilleCorrige.sol#6) should be immutable 
+PortefeuilleVulnerable.proprietaire (contracts/tx-origin/PortefeuilleVulnerable.sol#6) should be immutable 
+Reference: https://github.com/crytic/slither/wiki/Detector-Documentation#state-variables-that-could-be-declared-immutable
+INFO:Slither:. analyzed (36 contracts with 102 detectors), 36 result(s) found
