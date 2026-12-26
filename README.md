@@ -69,5 +69,3 @@ Résultat de référence : `rapport/slither-sortie.txt`.
 - `script/` : le déploiement
 - `demo.sh` : la démonstration en direct
 - `RAPPORT_AUDIT.md` : le rapport d'audit
-# ethershield
-# ethershield
